@@ -1,0 +1,1021 @@
+/* ========================================
+   Codebox — Dark Literary Theme
+   ======================================== */
+
+:root {
+    color-scheme: dark;
+
+    --background: #121716;
+    --foreground: #C1C2C2;
+
+    --card: #202524;
+    --card-foreground: #C1C2C2;
+
+    --muted: #A7A8A8;
+    --muted-background: #191E1D;
+
+    --border: #2B2F2E;
+
+    --primary: #84D6CA;
+    --primary-hover: #A0E6DB;
+    --primary-foreground: #000000;
+
+    --secondary: #A5C7C0;
+
+    --danger: #E57373;
+    --success: #84D6A5;
+
+    --radius: 6px;
+
+    --font-sans:
+        "Geist",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    --font-mono:
+        "Geist Mono",
+        "SFMono-Regular",
+        "DejaVu Sans Mono",
+        monospace;
+
+    --font-poetry:
+        "Iowan Old Style",
+        "Palatino Linotype",
+        "Book Antiqua",
+        Georgia,
+        serif;
+}
+
+/* ========================================
+   Reset
+   ======================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+
+    background: var(--background);
+    color: var(--foreground);
+
+    overflow-y: scroll;
+
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    color: var(--primary-foreground);
+    background: var(--primary);
+}
+
+a {
+    color: var(--primary);
+    text-decoration: none;
+
+    transition: color 150ms ease;
+}
+
+a:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* ========================================
+   Layout
+   ======================================== */
+
+header,
+nav,
+main,
+footer {
+    padding-left: max(24px, calc((100% - 800px) / 2));
+    padding-right: max(24px, calc((100% - 800px) / 2));
+}
+
+main {
+    margin-top: 54px;
+    margin-bottom: 54px;
+
+    min-height: calc(100vh - 345px);
+
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Header
+   ======================================== */
+
+header {
+    padding-top: 33px;
+    padding-bottom: 27px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            to right,
+            #84D6CA 0%,
+            #84D6CA 25%,
+            #6D9EAB 25%,
+            #6D9EAB 40%,
+            #8C83B5 40%,
+            #8C83B5 55%,
+            #D6A66A 55%,
+            #D6A66A 70%,
+            #C77B7B 70%,
+            #C77B7B 85%,
+            #A76F87 85%,
+            #A76F87 100%
+        ) top / 100% 4px no-repeat;
+
+    border-bottom: 1px solid var(--border);
+}
+
+header a {
+    color: var(--foreground);
+    text-decoration: none;
+}
+
+h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+h1 a {
+    display: inline-block;
+
+    color: var(--foreground);
+
+    background-image: url("/static/img/logo.png");
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 36px;
+
+    min-height: 36px;
+    padding-left: 48px;
+}
+
+h1 a:hover {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+/* ========================================
+   Navigation
+   ======================================== */
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 60px;
+
+    padding-top: 12px;
+    padding-bottom: 12px;
+
+    background: var(--muted-background);
+
+    border-bottom: 1px solid var(--border);
+
+    color: var(--muted);
+}
+
+nav div {
+    display: flex;
+    align-items: center;
+    gap: 1.5em;
+}
+
+nav a {
+    display: inline-block;
+    color: var(--muted);
+}
+
+nav a:hover {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+nav a.live {
+    color: var(--foreground);
+    cursor: default;
+}
+
+nav a.live:hover {
+    text-decoration: none;
+}
+
+nav form {
+    display: inline-block;
+    margin-left: 1.5em;
+}
+
+nav a.live::after {
+    content: "";
+
+    display: block;
+    position: relative;
+
+    top: 19px;
+
+    height: 2px;
+
+    background: var(--primary);
+}
+
+/* ========================================
+   Typography
+   ======================================== */
+
+h2 {
+    position: relative;
+    top: -9px;
+
+    margin-bottom: 36px;
+
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+
+    color: var(--foreground);
+}
+
+p {
+    margin-bottom: 1em;
+}
+
+/* ========================================
+   Buttons
+   ======================================== */
+
+.button,
+input[type="submit"] {
+    display: inline-block;
+
+    margin-top: 18px;
+    padding: 11px 20px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+
+    background: var(--primary);
+    color: var(--primary-foreground);
+
+    font-weight: 600;
+    font-size: 14px;
+
+    transition:
+        background 150ms ease,
+        transform 150ms ease;
+}
+
+.button:hover,
+input[type="submit"]:hover {
+    background: var(--primary-hover);
+
+    color: var(--primary-foreground);
+
+    text-decoration: none;
+}
+
+.button:active,
+input[type="submit"]:active {
+    transform: translateY(1px);
+}
+
+button {
+    border: none;
+
+    background: none;
+    color: var(--primary);
+
+    text-decoration: none;
+}
+
+button:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+/* ========================================
+   Forms (shared)
+   ======================================== */
+
+form div {
+    margin-bottom: 18px;
+}
+
+form div:last-child {
+    padding-top: 18px;
+    border-top: 1px dashed var(--border);
+}
+
+form label {
+    display: inline-block;
+
+    margin-bottom: 9px;
+
+    color: var(--foreground);
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+form input[type="text"],
+form input[type="password"],
+form input[type="email"],
+form input[type="datetime-local"],
+textarea,
+select {
+    width: 100%;
+
+    padding: 12px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--card);
+    color: var(--foreground);
+
+    font-family: var(--font-sans);
+    font-size: 14px;
+
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+textarea {
+    min-height: 266px;
+
+    resize: vertical;
+
+    font-family: var(--font-poetry);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+form input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+
+form input[type="radio"] {
+    margin-left: 18px;
+    accent-color: var(--primary);
+}
+
+/* ========================================
+   Create Snippet Form
+   ======================================== */
+
+.form-container {
+    display: flex;
+    justify-content: center;
+}
+
+.form-card {
+    position: relative;
+
+    width: 100%;
+    max-width: 640px;
+
+    overflow: hidden;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: #171C1B;
+
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.20);
+}
+
+/* Thin accent line along the top of the card */
+.form-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 2px;
+
+    background: linear-gradient(
+        to right,
+        #84D6CA,
+        #8C83B5,
+        #D6A66A
+    );
+}
+
+/* ----------------------------------------
+   Card header
+   ---------------------------------------- */
+
+.form-header {
+    padding: 36px 36px 28px;
+
+    text-align: center;
+
+    background: var(--muted-background);
+    border-bottom: 1px solid var(--border);
+}
+
+.form-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    margin-bottom: 14px;
+
+    border: 1px solid rgba(132, 214, 202, 0.35);
+    border-radius: 50%;
+
+    background: rgba(132, 214, 202, 0.08);
+    color: var(--primary);
+
+    font-size: 18px;
+    line-height: 1;
+}
+
+.form-header h2 {
+    position: static;
+    top: auto;
+
+    margin-bottom: 8px;
+
+    font-size: 22px;
+}
+
+.form-header p {
+    margin-bottom: 0;
+
+    color: var(--muted);
+
+    font-size: 14px;
+}
+
+/* ----------------------------------------
+   Fields
+   ---------------------------------------- */
+
+.form-card form {
+    padding: 32px 36px 36px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+
+    color: var(--foreground);
+
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.form-group small {
+    display: block;
+
+    margin-top: 8px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #6B7370;
+}
+
+.form-group input:hover,
+.form-group textarea:hover {
+    border-color: #3A4542;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(132, 214, 202, 0.15);
+}
+
+.form-group textarea {
+    min-height: 200px;
+}
+
+/* Date picker: icon matches the theme and is clickable */
+.form-group input[type="datetime-local"] {
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+    filter: invert(0.8) sepia(0.4) saturate(2) hue-rotate(120deg);
+}
+
+.form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* ----------------------------------------
+   Submit button
+   ---------------------------------------- */
+
+.submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+
+    margin-top: 8px;
+    padding: 13px 20px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+
+    background: var(--primary);
+    color: var(--primary-foreground);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition:
+        background 150ms ease,
+        transform 150ms ease;
+}
+
+.submit-btn span:last-child {
+    display: inline-block;
+
+    transition: transform 150ms ease;
+}
+
+.submit-btn:hover {
+    background: var(--primary-hover);
+    color: var(--primary-foreground);
+
+    text-decoration: none;
+}
+
+.submit-btn:hover span:last-child {
+    transform: translateX(4px);
+}
+
+.submit-btn:active {
+    transform: translateY(1px);
+}
+
+/* ========================================
+   Poetry Cards
+   ======================================== */
+
+.snippet {
+    position: relative;
+
+    overflow: hidden;
+
+    margin-bottom: 32px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: #171C1B;
+
+    box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.20);
+
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.snippet:hover {
+    border-color: #3A4542;
+
+    box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.28);
+}
+
+/* ----------------------------------------
+   Poetry Header
+   ---------------------------------------- */
+
+.snippet .metadata {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: nowrap;
+    gap: 16px;
+
+    padding: 0;
+
+    background: #191E1D;
+    color: var(--muted);
+
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Title bar */
+
+.snippet .metadata:first-child {
+    padding: 18px 24px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+/* Poem title */
+
+.snippet .metadata strong {
+    display: block;
+
+    max-width: 75%;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    padding: 0;
+
+    background: none;
+    color: var(--primary);
+
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+
+    letter-spacing: 0.1px;
+
+    border: none;
+    box-shadow: none;
+}
+
+/* Poem identifier or author */
+
+.snippet .metadata span {
+    padding: 0;
+
+    color: var(--muted);
+
+    font-family: var(--font-sans);
+    font-size: 12px;
+}
+
+/* ----------------------------------------
+   Poetry Body
+   ---------------------------------------- */
+
+.snippet pre {
+    min-height: 0;
+
+    padding: 32px 30px 36px;
+
+    border: none;
+
+    background: #171C1B;
+    color: #D4D8D6;
+
+    font-family: var(--font-poetry);
+    font-size: 17px;
+    font-weight: 400;
+
+    line-height: 2;
+    letter-spacing: 0.15px;
+
+    tab-size: 4;
+
+    white-space: pre-wrap;
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Poetry text */
+
+.snippet code {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+
+    line-height: inherit;
+
+    white-space: inherit;
+
+    overflow-wrap: inherit;
+    word-break: inherit;
+}
+
+/* Remove editor cursor */
+
+.snippet pre code::after {
+    content: none;
+    display: none;
+}
+
+/* ----------------------------------------
+   Poetry Footer
+   ---------------------------------------- */
+
+.snippet .metadata:last-child {
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    padding: 0;
+
+    border-top: 1px solid var(--border);
+
+    background: #191E1D;
+}
+
+/* Metadata segments */
+
+.snippet .metadata time {
+    display: inline-block;
+
+    padding: 12px 24px;
+
+    color: var(--muted);
+
+    font-family: var(--font-sans);
+    font-size: 11px;
+
+    white-space: nowrap;
+}
+
+/* Category or creation date */
+
+.snippet .metadata time:first-child {
+    background: none;
+
+    color: var(--secondary);
+
+    font-weight: 500;
+}
+
+/* Expiration date */
+
+.snippet .metadata time:last-child {
+    margin-left: auto;
+
+    background: none;
+
+    color: var(--muted);
+}
+
+/* ========================================
+   Flash Messages
+   ======================================== */
+
+div.flash,
+div.error {
+    margin-bottom: 36px;
+    padding: 16px 18px;
+
+    border-radius: var(--radius);
+
+    font-weight: 600;
+    text-align: center;
+}
+
+div.flash {
+    background: #1C302B;
+
+    border: 1px solid #315B4B;
+
+    color: var(--success);
+}
+
+div.error,
+.error {
+    color: var(--danger);
+}
+
+div.error {
+    background: #321F20;
+
+    border: 1px solid #663637;
+}
+
+.error + textarea,
+.error + input {
+    border-color: var(--danger) !important;
+    border-width: 2px !important;
+}
+
+/* ========================================
+   Tables
+   ======================================== */
+
+table {
+    width: 100%;
+
+    border: 1px solid var(--border);
+    border-collapse: collapse;
+
+    background: var(--card);
+}
+
+td,
+th {
+    padding: 12px 18px;
+    text-align: left;
+}
+
+th {
+    color: var(--foreground);
+
+    font-weight: 600;
+
+    background: var(--muted-background);
+}
+
+td:last-child,
+th:last-child {
+    text-align: right;
+    color: var(--muted);
+}
+
+tr {
+    border-bottom: 1px solid var(--border);
+}
+
+tr:nth-child(even) {
+    background: #191E1D;
+}
+
+/* ========================================
+   Footer
+   ======================================== */
+
+footer {
+    min-height: 60px;
+
+    padding-top: 17px;
+    padding-bottom: 15px;
+
+    border-top: 1px solid var(--border);
+
+    background: var(--muted-background);
+
+    color: var(--muted);
+
+    text-align: center;
+    font-size: 13px;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+@media (max-width: 600px) {
+
+    header,
+    nav,
+    main,
+    footer {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    main {
+        margin-top: 36px;
+        margin-bottom: 36px;
+    }
+
+    nav {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    nav div {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    /* Create form */
+
+    .form-header {
+        padding: 28px 20px 22px;
+    }
+
+    .form-card form {
+        padding: 24px 20px 28px;
+    }
+
+    /* Poetry card */
+
+    .snippet {
+        margin-bottom: 24px;
+    }
+
+    .snippet .metadata:first-child {
+        padding: 16px 18px;
+    }
+
+    .snippet pre {
+        padding: 24px 20px 28px;
+
+        font-size: 16px;
+        line-height: 1.9;
+    }
+
+    .snippet .metadata:last-child {
+        justify-content: flex-start;
+    }
+
+    .snippet .metadata time {
+        padding: 10px 18px;
+    }
+
+    .snippet .metadata time:last-child {
+        margin-left: 0;
+    }
+}
+
+/* ========================================
+   Accessibility
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+
+    .snippet {
+        transition: none;
+    }
+
+    .snippet pre code::after {
+        animation: none;
+    }
+}

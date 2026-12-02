@@ -1,0 +1,30 @@
+{{define "title"}}
+    {{if eq (len .Snippets) 1}}
+        Snippet #
+        {{(index .Snippets 0).ID}}
+    {{else}}
+        Latest Snippets
+    {{end}}
+{{end}}
+{{define "main"}}
+{{range .Snippets}}
+<div class="snippet">
+    <div class="metadata">
+        <strong>{{.Title}}</strong>
+        <span>#{{.ID}}</span>
+    </div>
+
+    <pre>
+        <code>
+            {{.Content}}
+        </code>
+    </pre>
+    <div class="metadata">
+        <time>{{.Created | humanDate | printf "Created :%s"}}</time>
+        <time>{{.Expires | humanDate | printf "Expires :%s"}}</time>
+    </div>
+</div>
+{{else}}
+<div>Nothing to see here</div>
+{{end}}
+{{end}}
