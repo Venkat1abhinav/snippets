@@ -6,15 +6,17 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"strings"
 
 	"github.com/Venkat1abhinav/codebox/internal/models"
+	"github.com/Venkat1abhinav/codebox/internal/validator"
+	"github.com/go-chi/chi/v5"
 )
 
-type SnippetInput struct {
-	Title   string `json:"title"`
-	Content string `json:"content"`
-	Expires int    `json:"expires"`
+type SnippetFormInput struct {
+	Title               string `form:"title"`
+	Content             string `form:"content"`
+	Expires             int    `form:"expires"`
+	validator.Validator `form:"-"`
 }
 
 func (app *application) snippetCreatePost(
@@ -22,35 +24,55 @@ func (app *application) snippetCreatePost(
 	r *http.Request,
 ) {
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
-	err := r.ParseForm()
+
+	var input SnippetFormInput
+
+	err := app.decodePostForm(r, &input)
 	if err != nil {
 		app.badRequest(w, err)
 		return
 	}
 
-	title := strings.TrimSpace(r.PostForm.Get("title"))
+	input.CheckFields(
+		input.NonBlank(
+			input.Title,
+		),
+		"title",
+		"This field cannot be blank",
+	)
+	input.CheckFields(
+		input.MaxChars(
+			input.Title,
+			100,
+		),
+		"title",
+		"This field must be less than 100 char",
+	)
+	input.CheckFields(
+		input.NonBlank(
+			input.Content,
+		),
+		"content",
+		"Content must not be blank",
+	)
+	input.CheckFields(
+		input.PermittedInt(
+			input.Expires,
+			1, 7, 365,
+		),
+		"expires",
+		"This field must be in given range",
+	)
 
-	content := strings.TrimSpace(r.PostForm.Get("content"))
+	if !input.Valid() {
+		app.logger.Warn("these messages should re resolved", "errors", input.FieldErrors)
+		data := app.newTemplate(r)
 
-	expires, err := strconv.Atoi(r.PostForm.Get("expires"))
+		data.Form = input
 
-	if title == "" || content == "" {
-		app.badRequest(w, errors.New("title and content are required"))
+		app.render(w, http.StatusUnprocessableEntity, "form.tmpl.html", data)
+
 		return
-	}
-	if err != nil {
-		app.badRequest(w, err)
-		return
-	}
-
-	if expires < 0 {
-		expires = 0
-	}
-
-	input := &SnippetInput{
-		Title:   title,
-		Content: content,
-		Expires: expires,
 	}
 
 	id, err := app.snippets.Insert(
@@ -64,6 +86,8 @@ func (app *application) snippetCreatePost(
 		return
 	}
 
+	app.sessionManager.Put(r.Context(), "flash", "Snippet has been created successfully")
+
 	http.Redirect(w, r, fmt.Sprintf("/snippet/view/%d", id), http.StatusSeeOther)
 }
 
@@ -71,13 +95,17 @@ func (app *application) snippetCreateForm(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	data := newTemplate(r)
+	data := app.newTemplate(r)
+
+	data.Form = SnippetFormInput{
+		Expires: 365,
+	}
 
 	app.render(w, http.StatusOK, "form.tmpl.html", data)
 }
 
 func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
 		app.badRequest(w, err)
 		return
@@ -99,20 +127,27 @@ func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
 		app.serverError(w, err)
 		return
 	}
-	data := newTemplate(r)
+
+	data := app.newTemplate(r)
 	data.Snippet = snippet
 
 	app.render(w, http.StatusOK, "view.tmpl.html", data)
 }
 
 func (app *application) snippetViewLatest(w http.ResponseWriter, r *http.Request) {
-	snippets, err := app.snippets.Latest(r.Context())
+	sort := r.URL.Query().Get("sort")
+
+	if sort == "" {
+		sort = "created"
+	}
+
+	snippets, err := app.snippets.Latest(r.Context(), sort)
 	if err != nil {
 		app.serverError(w, err)
 		return
 	}
 
-	data := newTemplate(r)
+	data := app.newTemplate(r)
 	data.Snippets = snippets
 
 	app.render(w, http.StatusOK, "home.tmpl.html", data)
@@ -127,7 +162,7 @@ func (app *application) snippetViewAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := newTemplate(r)
+	data := app.newTemplate(r)
 	data.Snippets = snippets
 
 	app.render(w, http.StatusOK, "views.tmpl.html", data)
@@ -137,7 +172,7 @@ func (app *application) snippetDelete(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
 		app.badRequest(w, err)
 		return
@@ -164,7 +199,7 @@ func (app *application) snippetUpdate(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
 		app.badRequest(w, err)
 		return
@@ -175,7 +210,7 @@ func (app *application) snippetUpdate(
 		return
 	}
 
-	var input SnippetInput
+	var input SnippetFormInput
 
 	if err = json.UnmarshalRead(
 		r.Body,

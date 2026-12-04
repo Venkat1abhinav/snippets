@@ -22,7 +22,7 @@ type SnippetInterface interface {
 	Get(ctx context.Context, id int64) (*Snippet, error)
 	Delete(ctx context.Context, id int64) error
 	Update(ctx context.Context, title string, content string, expires int, id int64) error
-	Latest(ctx context.Context) ([]*Snippet, error)
+	Latest(ctx context.Context, params string) ([]*Snippet, error)
 	All(ctx context.Context) ([]*Snippet, error)
 }
 
@@ -145,20 +145,35 @@ func (s *SnippetModel) Update(
 
 func (s *SnippetModel) Latest(
 	ctx context.Context,
+	sort string,
 ) ([]*Snippet, error) {
-	stmt := `--sql
-	SELECT id, title, content, created, expires 
-	FROM snippets WHERE expires > CURRENT_TIMESTAMP ORDER BY created DESC LIMIT 10
-	`
+	sortColumns := map[string]string{
+		"title":   "title",
+		"created": "created",
+		"expires": "expires",
+	}
 
-	var snippet []*Snippet
+	column, ok := sortColumns[sort]
+	if !ok {
+		column = "created"
+	}
 
-	err := s.DB.Select(&snippet, stmt)
+	stmt := `
+        SELECT id, title, content, created, expires
+        FROM snippets
+        WHERE expires > CURRENT_TIMESTAMP
+        ORDER BY ` + column + ` DESC
+        LIMIT 10
+    `
+
+	var snippets []*Snippet
+
+	err := s.DB.SelectContext(ctx, &snippets, stmt)
 	if err != nil {
 		return nil, err
 	}
 
-	return snippet, nil
+	return snippets, nil
 }
 
 func (s *SnippetModel) All(
@@ -171,7 +186,7 @@ func (s *SnippetModel) All(
 
 	var snippet []*Snippet
 
-	err := s.DB.Select(&snippet, stmt)
+	err := s.DB.SelectContext(ctx, &snippet, stmt)
 	if err != nil {
 		return nil, err
 	}

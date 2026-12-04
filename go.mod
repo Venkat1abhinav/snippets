@@ -3,6 +3,8 @@ module github.com/Venkat1abhinav/codebox
 go 1.27.4
 
 require (
+	github.com/go-chi/chi/v5 v5.5.0
+	github.com/go-playground/form/v4 v4.5.1
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/lmittmann/tint v1.2.1
 	github.com/mattn/go-isatty v0.0.24
@@ -12,6 +14,8 @@ require (
 require (
 	dario.cat/mergo v1.0.2 // indirect
 	github.com/air-verse/air v1.67.4 // indirect
+	github.com/alexedwards/scs/sqlite3store v0.0.0-20261119174900-ed2e92329119 // indirect
+	github.com/alexedwards/scs/v2 v2.9.0 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/bep/godartsass/v2 v2.5.0 // indirect
 	github.com/bep/helpers v0.12.0 // indirect

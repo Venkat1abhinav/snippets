@@ -14,6 +14,13 @@ type templateData struct {
 	Snippet      *models.Snippet
 	Snippets     []*models.Snippet
 	TemplateFucs template.FuncMap
+	Form         any
+	Flash        string
+	Params
+}
+
+type Params struct {
+	Sort string
 }
 
 var functions = template.FuncMap{
@@ -52,9 +59,10 @@ func newTemplates() (map[string]*template.Template, error) {
 	return cache, nil
 }
 
-func newTemplate(r *http.Request) *templateData {
+func (app *application) newTemplate(r *http.Request) *templateData {
 	return &templateData{
 		CurrentTime: time.Now().Year(),
+		Flash:       app.sessionManager.PopString(r.Context(), "flash"),
 	}
 }
 

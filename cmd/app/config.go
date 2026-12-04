@@ -7,14 +7,18 @@ import (
 
 	"github.com/Venkat1abhinav/codebox/internal/models"
 	"github.com/Venkat1abhinav/codebox/internal/utils"
+	"github.com/alexedwards/scs/v2"
+	"github.com/go-playground/form/v4"
 	"github.com/jmoiron/sqlx"
 )
 
 type application struct {
-	config        config
-	logger        *slog.Logger
-	snippets      models.SnippetInterface
-	templateCache map[string]*template.Template
+	config         config
+	logger         *slog.Logger
+	snippets       models.SnippetInterface
+	templateCache  map[string]*template.Template
+	formDecoder    *form.Decoder
+	sessionManager *scs.SessionManager
 }
 type config struct {
 	addr        string
@@ -48,11 +52,13 @@ func newConfig() config {
 	}
 }
 
-func NewApplication(db *sqlx.DB, cfg config, templateCache map[string]*template.Template, logger *slog.Logger) application {
+func NewApplication(db *sqlx.DB, cfg config, templateCache map[string]*template.Template, logger *slog.Logger, form *form.Decoder, scs *scs.SessionManager) application {
 	return application{
-		config:        cfg,
-		logger:        logger,
-		snippets:      models.NewSnippetDatabase(db),
-		templateCache: templateCache,
+		config:         cfg,
+		logger:         logger,
+		snippets:       models.NewSnippetDatabase(db),
+		templateCache:  templateCache,
+		formDecoder:    form,
+		sessionManager: scs,
 	}
 }

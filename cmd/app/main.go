@@ -12,6 +12,9 @@ import (
 
 	"github.com/Venkat1abhinav/codebox/internal/database"
 	"github.com/Venkat1abhinav/codebox/internal/logger"
+	"github.com/alexedwards/scs/sqlite3store"
+	"github.com/alexedwards/scs/v2"
+	"github.com/go-playground/form/v4"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -52,12 +55,20 @@ func run(ctx context.Context) error {
 		}
 	}()
 
+	form := form.NewDecoder()
+
 	templaceCache, err := newTemplates()
 	if err != nil {
 		return err
 	}
 
-	app := NewApplication(db, cfg, templaceCache, logger)
+	scs := scs.New()
+
+	scs.Lifetime = 12 * time.Hour
+
+	scs.Store = sqlite3store.New(db.DB)
+
+	app := NewApplication(db, cfg, templaceCache, logger, form, scs)
 
 	app.logger.Info("database connected", "database", db.DriverName())
 

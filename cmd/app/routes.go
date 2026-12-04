@@ -2,42 +2,65 @@ package main
 
 import (
 	"net/http"
+	"time"
 
-	"github.com/Venkat1abhinav/codebox/middleware"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
 )
 
-func (app *application) routes() http.Handler {
-	mux := http.NewServeMux()
+func (app *application) routes() *chi.Mux {
+	r := chi.NewRouter()
 
-	mux.HandleFunc("GET /{$}", app.snippetViewLatest)
+	// Global middleware
+	r.Use(
+		middleware.RequestID,
+		middleware.RealIP,
+		secureHeaders,
+		middleware.Logger,
+		middleware.Recoverer,
+		middleware.CleanPath,
+		middleware.Timeout(60*time.Second),
+	)
 
-	mux.HandleFunc("GET /snippet/create", app.snippetCreateForm)
-	mux.HandleFunc("POST /snippet/create", app.snippetCreatePost)
+	// Custom error handlers
+	r.NotFound(app.notFound)
 
-	mux.HandleFunc("GET /snippets", app.snippetViewAll)
-	mux.HandleFunc("GET /snippet/view/{id}", app.snippetView)
+	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		app.clientError(w, http.StatusMethodNotAllowed)
+	})
 
-	mux.HandleFunc("PUT /snippet/view/{id}", app.snippetUpdate)
-	mux.HandleFunc("DELETE /snippet/view/{id}", app.snippetDelete)
-
-	mux.Handle("GET /static/",
+	// Static files
+	r.Handle(
+		"/static/*",
 		http.StripPrefix(
-			"/static",
-			http.FileServer(
-				http.Dir(app.config.staticDir),
-			),
-		))
+			"/static/",
+			http.FileServer(http.Dir(app.config.staticDir)),
+		),
+	)
 
-	standard := middleware.New(app.httpNotFound, app.recoverPanic, app.requestLoggging, middleware.SecureHeaders).Then(mux)
+	// Public routes
+	r.Get("/snippets", app.snippetViewAll)
 
-	return standard
+	// Routes requiring session management
+	r.Group(func(r chi.Router) {
+		r.Use(app.sessionManager.LoadAndSave)
+
+		// Latest snippets
+		r.Get("/", app.snippetViewLatest)
+		r.Query("/latest", app.snippetViewLatest)
+
+		// Snippet management
+		r.Route("/snippet", func(r chi.Router) {
+			r.Get("/create", app.snippetCreateForm)
+			r.Post("/create", app.snippetCreatePost)
+
+			r.Route("/view/{id}", func(r chi.Router) {
+				r.Get("/", app.snippetView)
+				r.Put("/", app.snippetUpdate)
+				r.Delete("/", app.snippetDelete)
+			})
+		})
+	})
+
+	return r
 }
-
-//push = append(x, value)
-//top = stack[len(stack) - 1]
-//pop = stack[:len(stack)- 1]
-//isempty = len(stack) == 0
-//push = append(x, value)
-//top = stack[len(stack) - 1]
-//pop = stack[:len(stack)- 1]
-//isempty = len(stack) == 0

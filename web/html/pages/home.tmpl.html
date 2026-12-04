@@ -1,12 +1,20 @@
-{{define "title"}}Home{{end}}
+{{define "title"}}
+<div class="page-heading">
+    <div>
+        <h2>Latest Snippets</h2>
+        <p>Your recently published snippets.</p>
+    </div>
+    <a href="/snippet/create" class="button">New snippet</a>
+</div>
+{{end}}
 {{define "main"}}
 <h2>Latest Snippets</h2>
 {{if .Snippets}}
 <table>
     <tr>
-        <th>Title</th>
-        <th>Created</th>
-        <th>ID</th>
+        <th><a href="/latest?sort=title">Title</a></th>
+        <th><a href="/latest?sort=created">Created</a></th>
+        <th><a href="/latest?sort=id">ID</a></th>
     </tr>
     {{range .Snippets}}
     <tr>

@@ -14,14 +14,13 @@
         <span>#{{.ID}}</span>
     </div>
 
-    <pre>
-        <code>
-            {{.Content}}
-        </code>
-    </pre>
+    <div class="snippet-content">
+        <pre>{{.Content}}</pre>
+    </div>
+
     <div class="metadata">
-        <time>{{.Created | humanDate | printf "Created :%s"}}</time>
-        <time>{{.Expires | humanDate | printf "Expires :%s"}}</time>
+        <time>{{.Created | humanDate | printf "Created: %s"}}</time>
+        <time>{{.Expires | humanDate | printf "Expires: %s"}}</time>
     </div>
 </div>
 {{else}}

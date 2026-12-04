@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+
+	"github.com/go-playground/form/v4"
 )
 
 func (app *application) serverError(w http.ResponseWriter, err error) {
@@ -63,4 +66,22 @@ func (app *application) render(w http.ResponseWriter, status int, page string, d
 		app.logger.Error("cannot render buffer to html", "lines:", written, "page", page)
 		return
 	}
+}
+
+func (app *application) decodePostForm(r *http.Request, input any) error {
+	err := r.ParseForm()
+	if err != nil {
+		return err
+	}
+
+	err = app.formDecoder.Decode(input, r.PostForm)
+	if err != nil {
+		// var invalidDecodeError
+		if _, ok := errors.AsType[*form.InvalidDecoderError](err); ok {
+			panic(err)
+		}
+		return err
+	}
+
+	return nil
 }
