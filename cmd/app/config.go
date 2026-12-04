@@ -3,10 +3,13 @@ package main
 import (
 	"html/template"
 	"log/slog"
+	"net"
+	"net/http"
 	"time"
 
 	"github.com/Venkat1abhinav/codebox/internal/models"
 	"github.com/Venkat1abhinav/codebox/internal/utils"
+	"github.com/alexedwards/scs/sqlite3store"
 	"github.com/alexedwards/scs/v2"
 	"github.com/go-playground/form/v4"
 	"github.com/jmoiron/sqlx"
@@ -45,7 +48,7 @@ func newDBconfig() dbConfig {
 
 func newConfig() config {
 	return config{
-		addr:        utils.GetString("ADDR", ":8080"),
+		addr:        net.JoinHostPort(utils.GetString("HOST", "localhost"), utils.GetString("PORT", "4000")),
 		staticDir:   utils.GetString("STATIC_DIR", "./web/static"),
 		environment: utils.GetString("APP_ENV", "development"),
 		dbConfig:    newDBconfig(),
@@ -61,4 +64,13 @@ func NewApplication(db *sqlx.DB, cfg config, templateCache map[string]*template.
 		formDecoder:    form,
 		sessionManager: scs,
 	}
+}
+
+func NewSession(store *sqlite3store.SQLite3Store) *scs.SessionManager {
+	sm := scs.New()
+	sm.Lifetime = 12 * time.Hour
+	sm.Cookie.Secure = true
+	sm.Cookie.SameSite = http.SameSiteLaxMode
+	sm.Store = store
+	return sm
 }

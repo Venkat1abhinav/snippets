@@ -2,18 +2,19 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/Venkat1abhinav/codebox/internal/database"
 	"github.com/Venkat1abhinav/codebox/internal/logger"
 	"github.com/alexedwards/scs/sqlite3store"
-	"github.com/alexedwards/scs/v2"
 	"github.com/go-playground/form/v4"
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -28,7 +29,7 @@ func main() {
 }
 
 func run(ctx context.Context) error {
-	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt)
+	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
 	cfg := newConfig()
@@ -39,7 +40,7 @@ func run(ctx context.Context) error {
 		cfg.dbConfig.maxLifetimeConns,
 	)
 
-	logger := logger.LoadLogger()
+	log := logger.LoadLogger()
 
 	db, err := database.Open(
 		ctx,
@@ -50,25 +51,22 @@ func run(ctx context.Context) error {
 	}
 
 	defer func() {
-		if closeErr := db.Close(); closeErr != nil {
-			err = errors.Join(err, closeErr)
-		}
+		err = errors.Join(err, db.Close())
 	}()
 
-	form := form.NewDecoder()
+	formDecorder := form.NewDecoder()
 
 	templaceCache, err := newTemplates()
 	if err != nil {
 		return err
 	}
 
-	scs := scs.New()
+	store := sqlite3store.New(db.DB)
 
-	scs.Lifetime = 12 * time.Hour
+	defer store.StopCleanup()
 
-	scs.Store = sqlite3store.New(db.DB)
-
-	app := NewApplication(db, cfg, templaceCache, logger, form, scs)
+	sessionManager := NewSession(store)
+	app := NewApplication(db, cfg, templaceCache, log, formDecorder, sessionManager)
 
 	app.logger.Info("database connected", "database", db.DriverName())
 
@@ -76,34 +74,33 @@ func run(ctx context.Context) error {
 		Addr:     app.config.addr,
 		Handler:  app.routes(),
 		ErrorLog: slog.NewLogLogger(app.logger.Handler(), slog.LevelError),
+		TLSConfig: &tls.Config{
+			MinVersion:       tls.VersionTLS12,
+			CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},
+			CipherSuites: []uint16{
+				tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+				tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+				tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+				tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+				tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305,
+				tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305,
+			},
+		},
+		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		MaxHeaderBytes:    1 << 16,
 	}
 
-	app.logger.Info("server running at", "port", app.config.addr, "environment", app.config.environment)
-
-	// if err := srv.ListenAndServe(); err != nil {
-	// 	app.logger.Error("server error", "error", err.Error(), "port", app.config.addr, "enviroment", app.config.environment)
-	// 	fmt.Fprintf(os.Stderr, "shutting down the server at %s due to error %v\n", app.config.addr, err)
-	// 	os.Exit(1)
-	// }
+	app.logger.Info("server running at", "addr", app.config.addr, "environment", app.config.environment)
 
 	serverErr := make(chan error, 1)
 
 	go func() {
 		app.logger.Info("Listenting", "addr", app.config.addr)
-		serverErr <- srv.ListenAndServe()
+		serverErr <- srv.ListenAndServeTLS("./tls/cert.pem", "./tls/key.pem")
 	}()
-
-	// var wg sync.WaitGroup
-
-	// wg.Go(func() {
-	// 	<-ctx.Done()
-	// 	shutdownCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	// 	defer cancel()
-
-	// 	if err := srv.Shutdown(shutdownCtx); err != nil {
-	// 		fmt.Fprintf(os.Stderr, "error shutting down http server: %s\n", err)
-	// 	}
-	// })
 
 	select {
 	case err := <-serverErr:

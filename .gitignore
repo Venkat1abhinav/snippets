@@ -75,3 +75,5 @@ go.work.sum
 # .idea/
 # .vscode/
 
+tls/
+tmp/
